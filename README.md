@@ -8,14 +8,11 @@
 
 ## Visual Showcase
 
-### 1. AuraPay (Fintech & Wealth — Dark Mode)
-![AuraPay Store Preview](docs/images/preview-aurapay.png)
-
-### 2. ZenithFlow (Mindfulness & Sleep — Editorial Light Mode)
-![ZenithFlow Store Preview](docs/images/preview-zenithflow.png)
-
-### 3. Immigro (Full 6-Screen Global Store Strip)
+### 1. Immigro (Full 6-Screen Global Store Strip)
 ![Immigro Store Preview](docs/images/preview-board.png)
+
+### 2. AuraPay (Fintech & Wealth — Dark Mode)
+![AuraPay Store Preview](docs/images/preview-aurapay.png)
 
 ---
 
