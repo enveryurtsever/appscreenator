@@ -606,7 +606,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   const appFlagIdx = process.argv.indexOf('--app');
   const appSlug = appFlagIdx !== -1 ? process.argv[appFlagIdx + 1] : undefined;
   const start = Date.now();
-  console.log(`\n🚀 AppScrenator — Export başlıyor (${appSlug ? `projects/${appSlug}` : 'project/'})...\n`);
+  console.log(`\n🚀 AppScreenator — Export başlıyor (${appSlug ? `projects/${appSlug}` : 'project/'})...\n`);
   generateForApp({
     appSlug,
     onProgress: ({ target, slide, path: relPath }) => {

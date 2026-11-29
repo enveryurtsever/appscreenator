@@ -21,7 +21,7 @@ function run(cmd, args) {
   }
 }
 
-console.log('🚀 AppScrenator — Setting up 100% free local AI image engine...');
+console.log('🚀 AppScreenator — Setting up 100% free local AI image engine...');
 console.log(`   Platform: ${process.platform} (${process.arch})`);
 
 run(pyCmd, ['-m', 'venv', '.venv']);

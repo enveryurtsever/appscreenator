@@ -1,6 +1,6 @@
-# AppScrenator
+# AppScreenator
 
-**AppScrenator** is an open-source, 100% local, privacy-first App Store & Google Play screenshot generator. It combines local AI art direction with a deterministic compositor to transform your app screenshots into agency-grade store promotional assets.
+**AppScreenator** is an open-source, 100% local, privacy-first App Store & Google Play screenshot generator. It combines local AI art direction with a deterministic compositor to transform your app screenshots into agency-grade store promotional assets.
 
 **Zero cloud dependencies. Zero API keys. All images and models run entirely on your local hardware.**
 
@@ -57,8 +57,8 @@
 
 ### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/enveryurtsever/appscrenator.git
-cd appscrenator
+git clone https://github.com/enveryurtsever/appscreenator.git
+cd appscreenator
 npm install
 ```
 
@@ -90,7 +90,7 @@ Open [http://localhost:4173](http://localhost:4173) in your browser.
 
 ## Testing & Quality Assurance
 
-AppScrenator includes a test suite covering layout integrity, prompt compilation, and multi-device dimensions:
+AppScreenator includes a test suite covering layout integrity, prompt compilation, and multi-device dimensions:
 
 ```bash
 npm test
@@ -100,7 +100,7 @@ npm test
 
 ## Privacy & Security Policy
 
-AppScrenator is engineered offline-first:
+AppScreenator is engineered offline-first:
 - **No Remote Telemetry:** No user tracking, analytical beacons, or telemetry.
 - **Data Privacy:** Your uploaded app screens, logos, and copy never leave your machine.
 - **Local Weights:** All generative AI weights are cached locally in standard HuggingFace / MLX directories.

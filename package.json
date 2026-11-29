@@ -1,5 +1,5 @@
 {
-  "name": "appscrenator",
+  "name": "appscreenator",
   "version": "1.0.0",
   "description": "100% local, cross-platform App Store (iPhone & iPad) and Google Play pro screenshot generator with visual Studio UI and CLI batch export.",
   "type": "module",

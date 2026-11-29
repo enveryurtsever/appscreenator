@@ -476,6 +476,6 @@ app.post('/api/wizard/:slug/open-output', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`\n✨ AppScrenator Sihirbazı hazır: http://localhost:${PORT}`);
+  console.log(`\n✨ AppScreenator Sihirbazı hazır: http://localhost:${PORT}`);
   console.log(`📁 Uygulama projeleri klasörü: ${PROJECTS_DIR}\n`);
 });
