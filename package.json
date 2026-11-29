@@ -1,7 +1,15 @@
 {
   "name": "appscreenator",
   "version": "1.0.0",
-  "description": "100% local, cross-platform App Store (iPhone & iPad) and Google Play pro screenshot generator with visual Studio UI and CLI batch export.",
+  "description": "100% local, privacy-first AI App Store & Google Play screenshot generator. Local FLUX (Apple Silicon MLX / CUDA), pixel-perfect mockups, offline localization & overflow checks.",
+  "homepage": "https://github.com/enveryurtsever/appscreenator#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enveryurtsever/appscreenator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/enveryurtsever/appscreenator/issues"
+  },
   "type": "module",
   "scripts": {
     "setup": "npx playwright install chromium",
@@ -13,12 +21,19 @@
     "demo-assets": "node src/create-demo-assets.js"
   },
   "keywords": [
-    "app-store",
-    "google-play",
-    "screenshots",
+    "app-store-screenshots",
+    "google-play-screenshots",
+    "screenshot-generator",
     "aso",
-    "mockup",
+    "app-store-optimization",
+    "local-ai",
+    "flux",
+    "mlx",
+    "apple-silicon",
+    "mockup-generator",
     "playwright",
+    "localization",
+    "privacy-first",
     "ios",
     "android",
     "ipad"

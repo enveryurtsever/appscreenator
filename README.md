@@ -1,36 +1,48 @@
-# AppScreenator
+# AppScreenator — Local AI App Store & Google Play Screenshot Generator
 
-**AppScreenator** is an open-source, 100% local, privacy-first App Store & Google Play screenshot generator. It combines local AI art direction with a deterministic compositor to transform your app screenshots into agency-grade store promotional assets.
+<p>
+  <a href="https://github.com/enveryurtsever/appscreenator/releases"><img src="https://img.shields.io/github/v/release/enveryurtsever/appscreenator?style=flat-square&color=4f46e5" alt="Latest Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/100%25_Local-Zero_API_Keys-0f172a?style=flat-square" alt="100% Local Zero API Keys" />
+  <img src="https://img.shields.io/badge/AI-FLUX.1_%2B_MLX_%2F_CUDA-6366f1?style=flat-square" alt="FLUX.1 MLX CUDA" />
+  <img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
+</p>
 
-**Zero cloud dependencies. Zero API keys. All images and models run entirely on your local hardware.**
+**AppScreenator** is an open-source, **100% local, privacy-first App Store & Google Play screenshot generator** for iOS and Android developers. It combines local AI art direction (FLUX.1 on Apple Silicon MLX or CUDA) with a deterministic Playwright compositor to turn raw app captures into agency-grade ASO store assets.
+
+**Zero cloud dependencies. Zero API keys. All screenshots, translations, and AI models run entirely on your local hardware.**
 
 ---
 
 ## Visual Showcase
 
-### 1. Immigro (Full 6-Screen Global Store Strip)
-![Immigro Store Preview](docs/images/preview-board.png)
+### 1. Immigro (Full 6-Screen Global App Store Strip)
+![Immigro App Store Screenshot Strip generated with AppScreenator](docs/images/preview-board.png)
 
-### 2. AuraPay (Fintech & Wealth — Dark Mode)
-![AuraPay Store Preview](docs/images/preview-aurapay.png)
+### 2. AuraPay (Fintech & Wealth — Dark Mode Store Mockups)
+![AuraPay Dark Mode App Store Screenshots generated with AppScreenator](docs/images/preview-aurapay.png)
 
 ---
 
 ## Core Capabilities
 
-- **Benefit-Driven AI Art Direction:**
+- **Benefit-Driven Local AI Art Direction:**
   - Analyzes each feature's real value (speed, security, mindfulness, growth) rather than repeating generic industry clichés.
   - Automatically crafts clean, positive, full-bleed FLUX prompt backdrops with dedicated negative space for headlines.
   - Compatible with local LLMs via `llama-server` (JSON schema output) and includes a deterministic seeded fallback.
 - **Pixel-Perfect Screen Compositor:**
   - Real aspect-ratio preservation: dynamically sizes device screens to match the exact dimensions of your original screenshot. Zero cropping, zero distortion.
-  - No fake UI elements, no obstruction over original app piksels.
+  - No fake UI elements, no obstruction over original app pixels.
   - Precise Apple Titanium, Silver, and Android hardware bezels.
+- **Pre-Export Copy Overflow & Collision Check:**
+  - Automatically verifies all selected export languages before rendering the full set.
+  - Detects when longer localized captions (e.g., German, French, Spanish) wrap over the phone frame or exceed the safe copy zone.
+  - Displays a visual preview of the exact colliding slide and locale with inline copy editing and one-click re-check before export.
 - **One-Click Multi-Device Store Export:**
   - **App Store:** iPhone 6.9", iPhone 6.7", iPhone 6.5", iPad 13", and iPad 12.9".
-  - **Google Play:** Phone (1080x1920) and 7"/10" Tablet formats.
-- **Local Neural Translation:**
-  - Automated translation into 10+ languages using offline Argos neural models.
+  - **Google Play:** Phone (1080×1920), Phone HD (1440×2560), and Tablet formats.
+- **Local Neural Translation (ASO Localization):**
+  - Automated offline translation into 10+ languages (EN, DE, TR, ES, FR, IT, PT, JA, KO, AR) using local Argos neural models with per-locale copy overrides.
 - **Interactive Studio UI:**
   - Live single-image preview board at `http://localhost:4173`.
   - Granular control with per-slide `🔒 Lock` toggles for prompts, layouts, and concepts.
