@@ -184,9 +184,15 @@
               <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">2. Export Languages (Auto-Translated Locally &amp; Free)</div>
               <div class="approve-targets" id="exportLanguageCheckboxes"></div>
             </div>
-            <button class="btn btn-success btn-lg" id="btnApproveAll">
-              ✅ Looks Great! Export High-Res for All Selected Devices &amp; Languages
-            </button>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;">
+              <button type="button" class="btn btn-secondary" id="btnCheckOverflow" style="display:flex;align-items:center;gap:6px;font-weight:700;">
+                <span>🔍</span> Check Copy Overflow
+              </button>
+              <button class="btn btn-success btn-lg" id="btnApproveAll" style="flex:1;">
+                ✅ Looks Great! Export High-Res for All Selected Devices &amp; Languages
+              </button>
+            </div>
+            <div id="overflowQuickStatus" class="hidden" style="margin-top:8px;font-size:12.5px;padding:8px 12px;border-radius:8px;"></div>
           </div>
         </div>
 
@@ -341,6 +347,34 @@
     <button class="lightbox-close" id="lightboxClose">✕</button>
     <img id="lightboxImg" alt="Full Preview" />
     <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- Copy Overflow Pre-Export Review Modal -->
+  <div id="overflowModal" class="overflow-modal hidden">
+    <div class="overflow-dialog">
+      <div class="overflow-header">
+        <div>
+          <div class="overflow-title-badge">⚠️ Copy Overflow Warning</div>
+          <h2 id="overflowModalTitle">Localized Caption Wraps Over Phone Frame</h2>
+          <p id="overflowModalSub">The copy in the following slide(s) wraps over the device frame or overflows the canvas. Shorten the copy below to ensure agency-grade, pixel-perfect exports.</p>
+        </div>
+        <button type="button" class="overflow-close" id="btnOverflowClose">✕</button>
+      </div>
+
+      <div class="overflow-body" id="overflowItemsContainer">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="overflow-footer">
+        <div class="overflow-footer-left">
+          <button type="button" class="btn btn-secondary" id="btnOverflowCancel">Close &amp; Return to Studio</button>
+        </div>
+        <div class="overflow-footer-right">
+          <button type="button" class="btn btn-warning" id="btnOverflowForceExport">⚠️ Export Anyway</button>
+          <button type="button" class="btn btn-success" id="btnOverflowSaveAndRecheck">💾 Save &amp; Re-Check</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>

@@ -740,12 +740,14 @@ function bindEvents() {
     openLightbox($('previewBoardImg').src, `${state.config?.app?.name || ''} — All Screens Preview`);
   });
 
-  $('btnApproveAll').addEventListener('click', async () => {
+  const getSelectedExportLangs = () => {
     const selectedLangs = Array.from(document.querySelectorAll('input[data-export-lang]:checked')).map((el) =>
       el.getAttribute('data-export-lang')
     );
-    const langs = selectedLangs.length > 0 ? selectedLangs : [state.config.app?.language || 'en'];
+    return selectedLangs.length > 0 ? selectedLangs : [state.config.app?.language || 'en'];
+  };
 
+  const executeExport = async (langs) => {
     showLoading(
       `Exporting high-res screenshots in ${langs.length} language(s)...`,
       langs.length > 1
@@ -767,6 +769,191 @@ function bindEvents() {
     } finally {
       hideLoading();
     }
+  };
+
+  const checkCopyOverflow = async (langs, { silentIfClean = false } = {}) => {
+    showLoading(
+      'Checking copy overflow across languages...',
+      `Verifying safe zones and phone frame margins for ${langs.map((l) => l.toUpperCase()).join(', ')}.`
+    );
+    try {
+      const res = await fetch(`/api/wizard/${state.slug}/check-overflow`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config: state.config, exportLanguages: langs })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Overflow check failed');
+
+      const statusEl = $('overflowQuickStatus');
+      if (data.hasOverflow) {
+        if (statusEl) {
+          statusEl.className = '';
+          statusEl.style.background = '#fef2f2';
+          statusEl.style.color = '#991b1b';
+          statusEl.style.border = '1px solid #fecaca';
+          statusEl.innerHTML = `⚠️ <strong>${data.overflowCount} caption overflow issue(s) detected</strong> across selected languages. Localized copy wraps over phone frame!`;
+        }
+        openOverflowModal(data, langs);
+        return false;
+      } else {
+        if (statusEl) {
+          statusEl.className = '';
+          statusEl.style.background = '#ecfdf5';
+          statusEl.style.color = '#065f46';
+          statusEl.style.border = '1px solid #a7f3d0';
+          statusEl.innerHTML = `✓ <strong>All captions fit within safe zones</strong> across ${langs.length} language(s). Ready for export!`;
+        }
+        if (!silentIfClean) {
+          toast(`✓ All captions fit within safe margins across ${langs.length} language(s)!`);
+        }
+        return true;
+      }
+    } catch (err) {
+      toast(`Could not check overflow: ${err.message}`, true);
+      return true;
+    } finally {
+      hideLoading();
+    }
+  };
+
+  const openOverflowModal = (data, langs) => {
+    state.lastOverflowData = data;
+    state.lastExportLangs = langs;
+
+    const container = $('overflowItemsContainer');
+    $('overflowModalTitle').textContent = `${data.overflowCount} Localized Caption(s) Wrap Over Phone Frame`;
+    $('overflowModalSub').textContent =
+      'The following caption(s) wrap over the device frame or exceed the safe copy zone. Shorten the copy below to ensure agency-grade, pixel-perfect exports, or click "Export Anyway".';
+
+    container.innerHTML = data.issues
+      .map(
+        (item, i) => `
+        <div class="overflow-card" data-issue-index="${i}">
+          <div class="overflow-thumb-wrap">
+            <img src="${item.previewUrl}?t=${Date.now()}" alt="Screen #${item.slideNumber} [${item.locale}]" data-preview="${item.previewUrl}" title="Click to view full image" />
+            <div class="overflow-thumb-hint">🔍 Click to zoom</div>
+          </div>
+          <div class="overflow-editor-side">
+            <div class="overflow-badge-row">
+              <span class="overflow-tag-slide">Screen #${item.slideNumber}</span>
+              <span class="overflow-tag-locale">${item.localeName} (${item.locale.toUpperCase()})</span>
+              <span class="overflow-tag-overlap">⚠️ ${item.overlapPx}px frame overlap</span>
+            </div>
+            <div style="font-size:12.5px;color:#991b1b;font-weight:700;">${item.description}</div>
+
+            <div class="overflow-field">
+              <label>
+                <span>Headline in ${item.localeName}</span>
+                <span style="font-size:11px;color:#64748b;">(Shorten to fit above phone frame)</span>
+              </label>
+              <textarea class="of-headline" data-slide="${item.slideIndex}" data-locale="${item.locale}" rows="2">${item.headline || ''}</textarea>
+            </div>
+
+            <div class="overflow-field">
+              <label>
+                <span>Subtitle in ${item.localeName}</span>
+                <span style="font-size:11px;color:#64748b;">(Optional)</span>
+              </label>
+              <textarea class="of-subtitle" data-slide="${item.slideIndex}" data-locale="${item.locale}" rows="2">${item.subtitle || ''}</textarea>
+            </div>
+
+            <div class="overflow-card-actions">
+              <button type="button" class="btn btn-secondary btn-sm btn-jump-editor" data-slide="${item.slideIndex}">
+                ✏️ Jump to Screen #${item.slideNumber} in Studio
+              </button>
+            </div>
+          </div>
+        </div>`
+      )
+      .join('');
+
+    container.querySelectorAll('.overflow-thumb-wrap img').forEach((img) => {
+      img.addEventListener('click', () => {
+        openLightbox(img.getAttribute('data-preview'), img.alt);
+      });
+    });
+
+    container.querySelectorAll('.btn-jump-editor').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-slide'));
+        $('overflowModal').classList.add('hidden');
+        state.selectedSlide = idx;
+        renderSlideSelector();
+        renderSlideEditor();
+        toast(`Switched to Screen #${idx + 1} editor.`);
+      });
+    });
+
+    $('overflowModal').classList.remove('hidden');
+  };
+
+  $('btnCheckOverflow').addEventListener('click', async () => {
+    const langs = getSelectedExportLangs();
+    await checkCopyOverflow(langs, { silentIfClean: false });
+  });
+
+  $('btnApproveAll').addEventListener('click', async () => {
+    const langs = getSelectedExportLangs();
+    const isClean = await checkCopyOverflow(langs, { silentIfClean: true });
+    if (isClean) {
+      await executeExport(langs);
+    }
+  });
+
+  $('btnOverflowSaveAndRecheck').addEventListener('click', async () => {
+    document.querySelectorAll('#overflowItemsContainer .overflow-card').forEach((card) => {
+      const hEl = card.querySelector('.of-headline');
+      const sEl = card.querySelector('.of-subtitle');
+      if (!hEl) return;
+      const slideIdx = Number(hEl.getAttribute('data-slide'));
+      const locale = hEl.getAttribute('data-locale');
+      const newHeadline = hEl.value.trim();
+      const newSubtitle = sEl ? sEl.value.trim() : '';
+
+      const slide = state.config.slides[slideIdx];
+      if (slide) {
+        slide.localeOverrides = slide.localeOverrides || {};
+        slide.localeOverrides[locale] = {
+          headline: newHeadline,
+          subtitle: newSubtitle
+        };
+        const sourceLang = (state.config.app?.language || 'en').toLowerCase();
+        if (locale.toLowerCase() === sourceLang) {
+          slide.headline = newHeadline;
+          slide.subtitle = newSubtitle;
+        }
+      }
+    });
+
+    $('overflowModal').classList.add('hidden');
+    try {
+      await fetch(`/api/wizard/${state.slug}/update-preview`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config: state.config })
+      });
+    } catch {
+      // ignore
+    }
+
+    const langs = state.lastExportLangs || getSelectedExportLangs();
+    const isClean = await checkCopyOverflow(langs, { silentIfClean: false });
+    if (isClean) {
+      toast('🎉 All captions now fit within safe margins! Ready to export.');
+    }
+  });
+
+  $('btnOverflowForceExport').addEventListener('click', () => {
+    $('overflowModal').classList.add('hidden');
+    const langs = state.lastExportLangs || getSelectedExportLangs();
+    executeExport(langs);
+  });
+
+  $('btnOverflowClose').addEventListener('click', () => $('overflowModal').classList.add('hidden'));
+  $('btnOverflowCancel').addEventListener('click', () => $('overflowModal').classList.add('hidden'));
+  $('overflowModal').addEventListener('click', (e) => {
+    if (e.target === $('overflowModal')) $('overflowModal').classList.add('hidden');
   });
 
   $('btnOpenOutputFolder').addEventListener('click', async () => {

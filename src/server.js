@@ -17,6 +17,7 @@ import {
   slugifyAppName
 } from './generate.js';
 import { extractLogoPaletteSync, generateAiBackdrops, isLocalAiReady, translateSlidesOffline } from './ai-engine.js';
+import { detectCopyOverflow } from './overflow-detector.js';
 import { ART_DIRECTIONS, applyCreativeDirection } from './art-director.js';
 import { runCreativeDirector } from './creative-director.js';
 import { orchestrateCreativeDirection } from './creative/orchestrator.js';
@@ -392,6 +393,33 @@ app.post('/api/wizard/:slug/upload/:kind', upload.single('file'), async (req, re
   }
 });
 
+// Pre-export copy overflow check (detects localized captions wrapping over phone frame)
+app.post('/api/wizard/:slug/check-overflow', async (req, res) => {
+  try {
+    const slug = slugifyAppName(req.params.slug);
+    const { config, targetIds, exportLanguages } = req.body || {};
+    const finalConfig = config || (await loadAppConfig(slug));
+
+    const sourceLang = (finalConfig.app?.language || 'en').toLowerCase();
+    const langs =
+      Array.isArray(exportLanguages) && exportLanguages.length > 0
+        ? [...new Set(exportLanguages.map((l) => String(l).toLowerCase()))]
+        : [sourceLang];
+
+    const result = await detectCopyOverflow({
+      appSlug: slug,
+      config: finalConfig,
+      exportLanguages: langs,
+      targetIds,
+      generatePreviews: true
+    });
+
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // 6. STEP 3 -> User Approved! Generate ALL selected store sizes × ALL selected languages (offline auto-translated!)
 app.post('/api/wizard/:slug/approve-all', async (req, res) => {
   try {
@@ -421,10 +449,19 @@ app.post('/api/wizard/:slug/approve-all', async (req, res) => {
               toLang: lang
             });
 
+      const mergedSlides = translatedSlides.map((slide, idx) => {
+        const sourceSlide = finalConfig.slides[idx] || {};
+        const override = sourceSlide.localeOverrides?.[lang];
+        if (override) {
+          return { ...slide, ...override };
+        }
+        return slide;
+      });
+
       const langConfig = {
         ...finalConfig,
         app: { ...finalConfig.app, language: lang },
-        slides: translatedSlides
+        slides: mergedSlides
       };
 
       const result = await generateForApp({

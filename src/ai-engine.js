@@ -21,9 +21,18 @@ export async function translateSlidesOffline({ appSlug, slides, fromLang = 'en',
   await fs.writeFile(inPath, JSON.stringify({ fromLang, toLang, slides }), 'utf-8');
 
   const py = getPythonBin();
+  const cacheDir = path.join(ROOT_DIR, '.local-cache');
+  await fs.mkdir(path.join(cacheDir, 'data'), { recursive: true });
+  await fs.mkdir(path.join(cacheDir, 'config'), { recursive: true });
+
   await new Promise((resolve, reject) => {
     const proc = spawn(py, [TRANSLATE_SCRIPT, '--input', inPath, '--output', outPath], {
       cwd: ROOT_DIR,
+      env: {
+        ...process.env,
+        XDG_DATA_HOME: path.join(cacheDir, 'data'),
+        XDG_CONFIG_HOME: path.join(cacheDir, 'config')
+      },
       stdio: ['ignore', 'pipe', 'pipe']
     });
     let stderr = '';

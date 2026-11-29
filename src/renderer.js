@@ -113,11 +113,35 @@ function integrityGuardScript({ width, height }) {
     });
   }
 
+  var primaryShell = document.querySelector('.device-shell:not(.dual-back)');
+  var frameCollision = false;
+  var frameCollisionPx = 0;
+  var overflowDetails = [];
+  if (copy && primaryShell) {
+    var cb = r(copy);
+    var sb = r(primaryShell);
+    var isTop = sb.top < cb.top;
+    if (overlaps(cb, sb)) {
+      frameCollision = true;
+      frameCollisionPx = Math.round(isTop ? (sb.bottom - cb.top) : (cb.bottom - sb.top));
+      overflowDetails.push('Caption wraps over device frame by ' + frameCollisionPx + 'px');
+    }
+    if (cb.bottom > H) {
+      overflowDetails.push('Caption overflows bottom of canvas by ' + Math.round(cb.bottom - H) + 'px');
+    }
+  }
+
   function txt(selector) { var el = document.querySelector(selector); return el ? el.innerText : null; }
   window.__ASG_INTEGRITY__ = {
     canvas: { width: W, height: H },
     screens: screens,
     obstructions: obstructions,
+    overflow: {
+      hasOverflow: frameCollision || obstructions.length > 0 || overflowDetails.length > 0,
+      frameCollision: frameCollision,
+      frameCollisionPx: frameCollisionPx,
+      details: overflowDetails
+    },
     text: {
       headline: txt('.headline'),
       subtitle: txt('.subtitle'),

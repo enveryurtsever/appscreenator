@@ -13,23 +13,34 @@ def ensure_package(from_code: str, to_code: str):
     import argostranslate.package
     import argostranslate.translate
 
-    installed = argostranslate.translate.get_installed_languages()
-    src = next((l for l in installed if l.code == from_code), None)
-    if src:
-        tgt = next((t for t in src.translations_from if t.to_lang.code == to_code), None)
-        if tgt:
+    try:
+        installed = argostranslate.translate.get_installed_languages()
+        src = next((l for l in installed if l.code == from_code), None)
+        if src:
+            tgt = next((t for t in src.translations_from if t.to_lang.code == to_code), None)
+            if tgt:
+                return
+
+        # Attempt to update package index once (safe against offline infinite recursion)
+        try:
+            argostranslate.package.update_package_index()
+        except Exception:
             return
 
-    argostranslate.package.update_package_index()
-    available = argostranslate.package.get_available_packages()
-    pkg = next((p for p in available if p.from_code == from_code and p.to_code == to_code), None)
-    if pkg:
-        print(f"[Translate] Downloading free offline pack {from_code}->{to_code}...", file=sys.stderr, flush=True)
-        argostranslate.package.install_from_path(pkg.download())
-    elif from_code != "en" and to_code != "en":
-        # Pivot through English if direct pair doesn't exist
-        ensure_package(from_code, "en")
-        ensure_package("en", to_code)
+        if getattr(argostranslate.package, 'package_index', None) is None:
+            return
+
+        available = argostranslate.package.get_available_packages()
+        pkg = next((p for p in available if p.from_code == from_code and p.to_code == to_code), None)
+        if pkg:
+            print(f"[Translate] Downloading free offline pack {from_code}->{to_code}...", file=sys.stderr, flush=True)
+            argostranslate.package.install_from_path(pkg.download())
+        elif from_code != "en" and to_code != "en":
+            # Pivot through English if direct pair doesn't exist
+            ensure_package(from_code, "en")
+            ensure_package("en", to_code)
+    except Exception as e:
+        print(f"[Translate] Offline package check skipped: {e}", file=sys.stderr, flush=True)
 
 
 def translate_text(text: str, from_code: str, to_code: str, preserve_two_lines: bool = False) -> str:
