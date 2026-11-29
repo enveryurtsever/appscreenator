@@ -1,0 +1,32 @@
+{
+  "name": "appscrenator",
+  "version": "1.0.0",
+  "description": "100% local, cross-platform App Store (iPhone & iPad) and Google Play pro screenshot generator with visual Studio UI and CLI batch export.",
+  "type": "module",
+  "scripts": {
+    "setup": "npx playwright install chromium",
+    "setup:ai": "node src/setup-ai.js",
+    "studio": "node src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "generate": "node src/generate.js",
+    "demo-assets": "node src/create-demo-assets.js"
+  },
+  "keywords": [
+    "app-store",
+    "google-play",
+    "screenshots",
+    "aso",
+    "mockup",
+    "playwright",
+    "ios",
+    "android",
+    "ipad"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "playwright": "^1.50.1"
+  }
+}

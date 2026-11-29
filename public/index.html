@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppScrenator — Store Screenshot Wizard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge"></div>
+      <div>
+        <h1>AppScrenator</h1>
+        <p>App Store, Google Play &amp; iPad Screenshot Studio</p>
+      </div>
+    </div>
+
+    <nav class="stepper" id="stepper">
+      <div class="step active" data-step="1"><span>1</span> App Details</div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2"><span>2</span> Review Preview</div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3"><span>3</span> High-Res Exports</div>
+    </nav>
+
+    <div class="topbar-right">
+      <select id="existingAppsSelect" class="mini-select" title="Saved Apps">
+        <option value="">Saved Apps...</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== STEP 1: QUESTIONS ==================== -->
+    <section id="step1" class="step-view active">
+      <div class="hero-intro">
+        <h2>Create pro store screenshots in 3 simple steps</h2>
+        <p>No design skills needed. Answer a few quick questions, review all screens in a <strong>single preview image</strong>, and approve to generate full high-resolution assets for every device.</p>
+      </div>
+
+      <form id="wizardForm" class="wizard-grid">
+        <!-- Q1: App Name & Language -->
+        <div class="q-card">
+          <div class="q-num">1</div>
+          <div class="q-body">
+            <h3>What is your app's name &amp; screenshot language?</h3>
+            <p class="q-desc">A dedicated folder will be created for your app and outputs will be organized by language.</p>
+            <input type="text" id="appName" required placeholder="e.g. PulseFlow, FitTrack, Budgetly..." />
+            <div class="folder-hint">📁 Folder: <code id="folderPreview">projects/my-app/</code></div>
+            <label class="field" style="margin-top:4px;">
+              <span>Screenshot Language</span>
+              <select id="languageSelect"></select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Q2: App Logo -->
+        <div class="q-card">
+          <div class="q-num">2</div>
+          <div class="q-body">
+            <h3>Upload your app logo</h3>
+            <p class="q-desc">Colors for your store screenshots are <strong>automatically extracted</strong> from your logo (PNG, JPG, or SVG).</p>
+            <label class="dropzone" id="logoDropzone">
+              <input type="file" id="logoInput" accept="image/*" hidden />
+              <div id="logoPreviewWrap" class="logo-preview-wrap">
+                <span class="dz-icon">🎨</span>
+                <span>Click to choose your app logo</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Q3: Phone & iPad Screenshots -->
+        <div class="q-card full-width">
+          <div class="q-num">3</div>
+          <div class="q-body">
+            <h3>Upload your app screenshots</h3>
+            <p class="q-desc">Drop raw screenshots from your phone or simulator. If you also upload iPad screenshots, App Store iPad sizes are generated automatically.</p>
+            <div class="upload-split">
+              <div>
+                <div class="upload-title">📱 Phone Screenshots <span class="req">(Required)</span></div>
+                <label class="dropzone multi" id="phoneDropzone">
+                  <input type="file" id="phoneInput" accept="image/*" multiple hidden />
+                  <span class="dz-icon">📸</span>
+                  <span>Select one or more phone screenshots</span>
+                </label>
+                <div id="phoneThumbs" class="thumb-strip"></div>
+              </div>
+              <div>
+                <div class="upload-title">📲 iPad Screenshots <span class="opt">(Optional)</span></div>
+                <label class="dropzone multi" id="ipadDropzone">
+                  <input type="file" id="ipadInput" accept="image/*" multiple hidden />
+                  <span class="dz-icon">🖼️</span>
+                  <span>Select iPad screenshots if you have them</span>
+                </label>
+                <div id="ipadThumbs" class="thumb-strip"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4: Highlights -->
+        <div class="q-card full-width">
+          <div class="q-num">4</div>
+          <div class="q-body">
+            <h3>What are your app's key highlights?</h3>
+            <p class="q-desc">Write one highlight per line. You can also use <code>Headline: Subtitle</code> format — each slide's copy will be generated automatically.</p>
+            <textarea id="highlightsInput" rows="5" placeholder="Master Your Day: Plan deep work and daily goals in one glance&#10;Smart Weekly Insights: See where your time really goes&#10;One-Tap Focus Mode: Block distractions and enter flow state&#10;Build Lasting Habits: Track streaks with gentle reminders&#10;Synced Everywhere: Instant encrypted sync across iPhone, Android & iPad"></textarea>
+          </div>
+        </div>
+
+        <!-- Q5: Slide Count -->
+        <div class="q-card">
+          <div class="q-num">5</div>
+          <div class="q-body">
+            <h3>How many store screenshots do you want?</h3>
+            <p class="q-desc">4 to 5 screens is the sweet spot for App Store &amp; Google Play.</p>
+            <div class="count-pills" id="countPills">
+              <button type="button" class="pill-btn" data-count="3">3</button>
+              <button type="button" class="pill-btn" data-count="4">4</button>
+              <button type="button" class="pill-btn active" data-count="5">5</button>
+              <button type="button" class="pill-btn" data-count="6">6</button>
+              <button type="button" class="pill-btn" data-count="8">8</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q6: Theme Mode Only (Colors Auto-Extracted from Logo) -->
+        <div class="q-card">
+          <div class="q-num">6</div>
+          <div class="q-body">
+            <h3>Light theme or Dark theme?</h3>
+            <p class="q-desc">No need to pick colors — your brand palette is <strong>auto-detected from your logo</strong>.</p>
+            <div class="style-pills" id="themeModePills">
+              <button type="button" class="style-btn active" data-mode="light">☀️ Light Theme</button>
+              <button type="button" class="style-btn" data-mode="dark">🌙 Dark Theme</button>
+            </div>
+            <label class="checkbox-row" style="margin-top:8px;">
+              <input type="checkbox" id="useAiToggle" checked />
+              <span>✨ Generate bespoke AI scene backgrounds (100% local &amp; free FLUX.1)</span>
+            </label>
+            <label class="field" style="margin-top:6px;">
+              <span>Design Prompt <span class="opt">(Optional — prioritized when filled)</span></span>
+              <textarea id="designPromptInput" rows="2" placeholder="e.g. Dreamy pastel clouds with floating 3D glass passport, airplane, and golden sunlight rays..."></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-footer full-width">
+          <button type="submit" class="btn btn-primary btn-lg" id="btnGenerateBoard">
+            ✨ Preview All Screens in One Image →
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== STEP 2: REVIEW & EDIT SINGLE IMAGE ==================== -->
+    <section id="step2" class="step-view">
+      <div class="review-header">
+        <div>
+          <h2 id="reviewTitle">App Store Preview Board</h2>
+          <p class="q-desc">Every generation creates a unique aesthetic matched to your logo. Roll a completely new creative style with one click, or fine-tune any screen on the right.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnRemixInstant">🎲 New Creative Style</button>
+          <button class="btn btn-secondary" id="btnRemixWithAi">✨ New Style + New AI Art</button>
+          <button class="btn btn-secondary" id="btnBackToStep1">← Back</button>
+        </div>
+      </div>
+
+      <div class="review-layout">
+        <!-- Single Composite Preview Image -->
+        <div class="board-stage">
+          <div class="board-card">
+            <img id="previewBoardImg" alt="All Screens Preview Board" />
+          </div>
+          <div class="approve-box">
+            <div>
+              <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">1. Select Device Sizes</div>
+              <div class="approve-targets" id="approveTargets"></div>
+            </div>
+            <div style="border-top:1px solid #a7f3d0;padding-top:12px;">
+              <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">2. Export Languages (Auto-Translated Locally &amp; Free)</div>
+              <div class="approve-targets" id="exportLanguageCheckboxes"></div>
+            </div>
+            <button class="btn btn-success btn-lg" id="btnApproveAll">
+              ✅ Looks Great! Export High-Res for All Selected Devices &amp; Languages
+            </button>
+          </div>
+        </div>
+
+        <!-- Slide Quick Editor -->
+        <aside class="editor-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <h3>Edit a Screen</h3>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="btn btn-secondary" id="btnMoveSlideLeft" style="padding:4px 9px;font-size:12px;" title="Move screen left">←</button>
+              <button type="button" class="btn btn-secondary" id="btnMoveSlideRight" style="padding:4px 9px;font-size:12px;" title="Move screen right">→</button>
+            </div>
+          </div>
+          <div class="slide-selector" id="slideSelector"></div>
+
+          <div class="editor-fields">
+            <label class="field">
+              <span>Eyebrow Tag</span>
+              <input type="text" id="edEyebrow" />
+            </label>
+            <label class="field">
+              <span>Headline (press Enter for line break)</span>
+              <textarea id="edHeadline" rows="2"></textarea>
+            </label>
+            <label class="field">
+              <span>Subtitle</span>
+              <textarea id="edSubtitle" rows="2"></textarea>
+            </label>
+            <label class="field">
+              <span>Feature Badges (comma separated)</span>
+              <input type="text" id="edBadges" />
+            </label>
+            <div class="row-2">
+              <label class="field">
+                <span>Layout</span>
+                <select id="edLayout"></select>
+              </label>
+              <label class="field">
+                <span>Theme</span>
+                <select id="edTheme"></select>
+              </label>
+            </div>
+            <label class="field">
+              <span>Phone Screenshot on this screen</span>
+              <select id="edPhoneShot"></select>
+            </label>
+            <label class="field">
+              <span>iPad Screenshot (Optional)</span>
+              <select id="edIpadShot"></select>
+            </label>
+            <label class="field">
+              <span>Laurel Award Badge (optional, e.g. Top Rated, #1 App)</span>
+              <input type="text" id="edLaurel" placeholder="Leave empty to hide" />
+            </label>
+            <label class="field">
+              <span>Floating Callout Card Title (optional)</span>
+              <input type="text" id="edCalloutTitle" placeholder="e.g. Instant AI Review" />
+            </label>
+            <label class="field">
+              <span>Floating Callout Subtitle</span>
+              <input type="text" id="edCalloutSub" placeholder="Short highlight note" />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="edShowLogo" />
+              <span>Show app logo pill on this screen</span>
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Concept Title</span>
+                <input type="text" id="edConceptTitle" placeholder="Concept title" />
+              </label>
+              <label class="field">
+                <span>Visual Metaphor</span>
+                <input type="text" id="edVisualMetaphor" placeholder="Visual metaphor" />
+              </label>
+            </div>
+
+            <div class="field-row" style="margin-bottom: 8px;">
+              <label class="checkbox-row" style="font-size: 12px;">
+                <input type="checkbox" id="lockPrompt" />
+                <span>🔒 Lock Prompt</span>
+              </label>
+              <label class="checkbox-row" style="font-size: 12px;">
+                <input type="checkbox" id="lockLayout" />
+                <span>🔒 Lock Layout</span>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>AI Creative Director — Slide Scene Prompt</span>
+              <textarea id="edSlideFluxPrompt" rows="3" placeholder="AI Creative Director generates a unique scene prompt for each slide..."></textarea>
+            </label>
+            <label class="field">
+              <span>Global Design Prompt (Optional override)</span>
+              <textarea id="edDesignPrompt" rows="2" placeholder="Optional global visual direction..."></textarea>
+            </label>
+            <button class="btn btn-primary" id="btnRefreshBoard">
+              🔄 Update Preview Image
+            </button>
+            <button class="btn btn-secondary" id="btnRegenAiSlide">
+              ✨ Regenerate AI Background (This Screen)
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: HIGH-RES EXPORTS ==================== -->
+    <section id="step3" class="step-view">
+      <div class="done-banner">
+        <div>
+          <h2>🎉 Your High-Res Store Screenshots Are Ready!</h2>
+          <p id="doneSummary">All images have been saved into an organized folder structure.</p>
+          <div class="folder-hint">📁 Output Folder: <code id="doneFolderPath"></code></div>
+        </div>
+        <div class="done-actions">
+          <button class="btn btn-success" id="btnOpenOutputFolder">📂 Show Outputs (Open Folder)</button>
+          <button class="btn btn-secondary" id="btnBackToStep2">← Back to Editor</button>
+          <button class="btn btn-primary" id="btnStartNew">+ New App</button>
+        </div>
+      </div>
+
+      <div class="store-filter-tabs" id="storeFilterTabs"></div>
+      <div class="final-gallery" id="finalGallery"></div>
+    </section>
+  </main>
+
+  <!-- App Footer -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <span><strong>AppScrenator</strong> — 100% Local AI App Store &amp; Google Play Screenshot Studio</span>
+      <div class="footer-links">
+        <a href="https://github.com/enveryurtsever/appscrenator" target="_blank" rel="noopener noreferrer" class="github-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          GitHub: appscrenator
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <h3 id="loadingTitle">Generating preview...</h3>
+      <p id="loadingSub">Please wait a few seconds.</p>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden">
+    <button class="lightbox-close" id="lightboxClose">✕</button>
+    <img id="lightboxImg" alt="Full Preview" />
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
